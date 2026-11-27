@@ -62,6 +62,8 @@ export interface Event {
   // photo gets surfaced via WhatsApp share until they consciously
   // flip it on.
   og_image_share_enabled?: boolean;
+  // Gallery Share button; undefined/true = on.
+  allow_sharing?: boolean;
   // Header style settings (decoupled from layout)
   header_style?: 'hero' | 'standard' | 'minimal' | 'none';
   hero_divider_style?: 'wave' | 'straight' | 'angle' | 'curve' | 'none';
@@ -272,6 +274,8 @@ export interface GalleryData {
     event_name: string;
     event_type: string;
     event_date: string | null;
+    // Gallery link for the header Share button; null when sharing is off.
+    share_path?: string | null;
     // Download resolutions (#858). `choices` is empty when the picker is off,
     // so the UI never offers a size the server would reject.
     download_resolution?: {

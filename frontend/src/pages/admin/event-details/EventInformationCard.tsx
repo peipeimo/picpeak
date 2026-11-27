@@ -218,6 +218,28 @@ export const EventInformationCard: React.FC<EventInformationCardProps> = ({
             </label>
           </div>
 
+          {/* Gallery Share button switch. The button hands out this
+              gallery's own link, so it adds no access anyone with the
+              link doesn't already have. */}
+          <div className="ml-6 mt-3">
+            <label className="flex items-start gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                className="mt-0.5 rounded border-neutral-300 dark:border-neutral-600 text-accent focus:ring-primary-500"
+                checked={editForm.allow_sharing !== false}
+                onChange={(e) => setEditForm(prev => ({ ...prev, allow_sharing: e.target.checked }))}
+              />
+              <span className="text-sm">
+                <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                  {t('events.share.title', 'Show a Share button in the gallery')}
+                </span>
+                <span className="block text-xs text-neutral-600 dark:text-neutral-400 mt-0.5">
+                  {t('events.share.help', 'Lets visitors pass this gallery\'s link on by copy, email or their phone\'s share sheet. It shares the same link you send the client, so anyone they share it with can view the gallery.')}
+                </span>
+              </span>
+            </label>
+          </div>
+
           {/* Hero Image Focal Point Picker (#162) */}
           {editForm.hero_photo_id && (() => {
             const heroPhoto = (photos || []).find((p) => p.id === editForm.hero_photo_id);

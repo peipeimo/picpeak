@@ -291,6 +291,8 @@ module.exports = (router) => {
     // image (#474). When false (default), galleryOgService falls back to
     // the brand logo for og:image / Twitter Card.
     body('og_image_share_enabled').optional().isBoolean(),
+    // Per-event switch for the gallery Share button (default on).
+    body('allow_sharing').optional().isBoolean(),
     // Customer accounts assigned to this event (#354). Optional array of
     // customer_accounts.id — many-to-many via event_customer_assignments.
     body('customer_account_ids').optional().isArray(),
@@ -976,6 +978,7 @@ module.exports = (router) => {
         // carry over — admin re-decides per gallery.
         client_access_enabled: formatBoolean(false),
         og_image_share_enabled: formatBoolean(false),
+        allow_sharing: formatBoolean(parseBooleanInput(source.allow_sharing, true)),
         ...slideshowStyle,
       }).returning('id');
 
@@ -1194,6 +1197,8 @@ module.exports = (router) => {
     // image (#474). When false (default), galleryOgService falls back to
     // the brand logo for og:image / Twitter Card.
     body('og_image_share_enabled').optional().isBoolean(),
+    // Per-event switch for the gallery Share button (default on).
+    body('allow_sharing').optional().isBoolean(),
     // Customer accounts assigned to this event (#354). Optional array of
     // customer_accounts.id — many-to-many via event_customer_assignments.
     body('customer_account_ids').optional().isArray(),
@@ -1638,6 +1643,11 @@ module.exports = (router) => {
       // SQLite stores 0/1 and Postgres stores boolean true/false.
       if (Object.prototype.hasOwnProperty.call(updates, 'og_image_share_enabled')) {
         updates.og_image_share_enabled = formatBoolean(updates.og_image_share_enabled === true);
+      }
+
+      // Gallery Share button switch. Same coercion as above.
+      if (Object.prototype.hasOwnProperty.call(updates, 'allow_sharing')) {
+        updates.allow_sharing = formatBoolean(updates.allow_sharing === true);
       }
 
       // Per-event promotional override (#440). Normalize promo_markdown to

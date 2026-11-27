@@ -407,6 +407,9 @@ async function getGalleryPhotos({ event, query = {}, identity, accessLevel, admi
       // uploads off unless explicitly enabled (#1028).
       allow_downloads: parseBooleanInput(event.allow_downloads, true),
       allow_user_uploads: parseBooleanInput(event.allow_user_uploads, false),
+      // Share button: the gallery's own link (relative), null when the admin
+      // turned sharing off for this gallery.
+      share_path: parseBooleanInput(event.allow_sharing, true) ? (event.share_link || null) : null,
       // Download resolutions (#858). `choices` drives the picker modal and is
       // empty when the picker is off, so the UI can never offer a size the
       // server would reject.

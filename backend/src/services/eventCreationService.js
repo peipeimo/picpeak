@@ -419,6 +419,8 @@ async function createEvent(data, { actor, source = 'admin', frontendUrl } = {}) 
     // false on create — admin opts in from the event detail page once
     // they've picked a hero they're comfortable surfacing publicly.
     og_image_share_enabled: formatBoolean(input.og_image_share_enabled === true),
+    // Gallery Share button: on unless the admin turned it off.
+    allow_sharing: formatBoolean(input.allow_sharing !== false),
   };
     
   // The gallery row and its feedback configuration commit together.

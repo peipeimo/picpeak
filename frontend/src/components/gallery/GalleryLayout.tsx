@@ -12,6 +12,7 @@ import { useGuestIdentityOptional } from '../../contexts/GuestIdentityContext';
 import { buildResourceUrl } from '../../utils/url';
 import { cmsService, type PublicCMSPage } from '../../services/cms.service';
 import type { HeaderStyleType } from '../../types/theme.types';
+import { ShareButton } from './ShareButton';
 
 interface GalleryLayoutProps {
   event: {
@@ -81,6 +82,8 @@ interface GalleryLayoutProps {
    */
   showHeaderDownload?: boolean;
   onHeaderDownload?: () => void;
+  /** Gallery link (relative) for the header Share button; null/absent hides it. */
+  sharePath?: string | null;
   headerExtra?: React.ReactNode;
   menuButton?: React.ReactNode;
   headerStyle?: HeaderStyleType;
@@ -131,6 +134,7 @@ export const GalleryLayout: React.FC<GalleryLayoutProps> = ({
   isDownloading = false,
   showHeaderDownload = false,
   onHeaderDownload,
+  sharePath,
   headerExtra,
   menuButton,
   headerStyle: headerStyleProp,
@@ -145,6 +149,9 @@ export const GalleryLayout: React.FC<GalleryLayoutProps> = ({
     ? (brandingSettings?.logo_url_dark || brandingSettings?.logo_url)
     : (brandingSettings?.logo_url || brandingSettings?.logo_url_dark);
   const guestIdentity = useGuestIdentityOptional();
+  const shareUrl = sharePath && typeof window !== 'undefined'
+    ? new URL(sharePath, window.location.origin).href
+    : null;
 
   // Footer legal-link config. Cached aggressively because the toggle state
   // changes rarely and the gallery footer renders on every page view.
@@ -434,6 +441,7 @@ export const GalleryLayout: React.FC<GalleryLayoutProps> = ({
                  * Markup lives in HeaderDownloadButton above; reused in the
                  * minimal and hero headers below.
                  */}
+                {shareUrl && <ShareButton url={shareUrl} title={event.event_name} />}
                 {showHeaderDownload && onHeaderDownload && (
                   <HeaderDownloadButton
                     onClick={onHeaderDownload}
@@ -507,6 +515,7 @@ export const GalleryLayout: React.FC<GalleryLayoutProps> = ({
                 {/* Accent Download CTA — also rendered in the minimal header
                     so the action stays one click away regardless of header
                     style. */}
+                {shareUrl && <ShareButton url={shareUrl} title={event.event_name} />}
                 {showHeaderDownload && onHeaderDownload && (
                   <HeaderDownloadButton
                     onClick={onHeaderDownload}
@@ -555,6 +564,7 @@ export const GalleryLayout: React.FC<GalleryLayoutProps> = ({
                     not the download affordance: this bar still renders the
                     menu, headerExtra and logout, so leaving the CTA out just
                     stranded guests with per-tile downloads only (QA P4-B.05). */}
+                {shareUrl && <ShareButton url={shareUrl} title={event.event_name} />}
                 {showHeaderDownload && onHeaderDownload && (
                   <HeaderDownloadButton
                     onClick={onHeaderDownload}
@@ -607,6 +617,7 @@ export const GalleryLayout: React.FC<GalleryLayoutProps> = ({
 
                 {/* Accent Download CTA — also rendered above the hero so the
                     primary download action is reachable without scrolling. */}
+                {shareUrl && <ShareButton url={shareUrl} title={event.event_name} />}
                 {showHeaderDownload && onHeaderDownload && (
                   <HeaderDownloadButton
                     onClick={onHeaderDownload}

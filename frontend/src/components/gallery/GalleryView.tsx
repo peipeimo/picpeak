@@ -1357,6 +1357,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({ slug, event, requiresP
         }
         showHeaderDownload={allowDownloads}
         onHeaderDownload={handleDownloadAll}
+        sharePath={data?.event?.share_path}
         headerExtra={(() => {
           const items = [];
           

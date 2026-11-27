@@ -462,6 +462,8 @@ export const EventDetailsPage: React.FC = () => {
       // SQLite's 0/1 and Postgres's true/false both render the switch
       // in the right state on first paint.
       og_image_share_enabled: event.og_image_share_enabled === true,
+      // Share button: on unless explicitly off (SQLite 0 / Postgres false).
+      allow_sharing: event.allow_sharing !== false && (event.allow_sharing as unknown) !== 0,
     });
 
     setShowNewPassword(false);
@@ -629,6 +631,7 @@ export const EventDetailsPage: React.FC = () => {
     // current state — the backend writes through formatBoolean either
     // way, so an explicit save can flip the value back to false.
     updateData.og_image_share_enabled = editForm.og_image_share_enabled;
+    updateData.allow_sharing = editForm.allow_sharing;
     updateData.source_mode = editForm.source_mode;
     updateData.external_path = editForm.source_mode === 'reference'
       ? externalPathToSave

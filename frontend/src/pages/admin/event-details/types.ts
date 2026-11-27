@@ -54,6 +54,8 @@ export type EditFormState = {
   customer_accounts: Array<{ id: number; email: string; displayName: string | null }>;
   // Per-event opt-in for hero photo as social-share preview (#474).
   og_image_share_enabled: boolean;
+  // Gallery Share button (default on).
+  allow_sharing: boolean;
 };
 
 export const INITIAL_EDIT_FORM: EditFormState = {
@@ -104,4 +106,5 @@ export const INITIAL_EDIT_FORM: EditFormState = {
   // so a freshly opened editor never displays "on" against the saved
   // (off) state.
   og_image_share_enabled: false,
+  allow_sharing: true,
 };
