@@ -7,11 +7,11 @@ interface PhotoFiltersProps {
   categories: Array<{ id: number | string; name: string; slug: string }>;
   selectedCategory: number | string | null | undefined;
   searchTerm: string;
-  sortBy: 'date' | 'name' | 'size' | 'rating';
+  sortBy: 'date' | 'name' | 'size' | 'rating' | 'custom';
   sortOrder: 'asc' | 'desc';
   onCategoryChange: (categoryId: number | string | null | undefined) => void;
   onSearchChange: (search: string) => void;
-  onSortChange: (sort: 'date' | 'name' | 'size' | 'rating', order: 'asc' | 'desc') => void;
+  onSortChange: (sort: 'date' | 'name' | 'size' | 'rating' | 'custom', order: 'asc' | 'desc') => void;
   mediaType?: 'all' | 'photo' | 'video';
   onMediaTypeChange?: (mediaType: 'all' | 'photo' | 'video') => void;
   showMediaFilter?: boolean;
@@ -96,9 +96,10 @@ export const PhotoFilters: React.FC<PhotoFiltersProps> = ({
         <div className="flex items-center gap-2">
           <select
             value={sortBy}
-            onChange={(e) => onSortChange(e.target.value as 'date' | 'name' | 'size' | 'rating', sortOrder)}
+            onChange={(e) => onSortChange(e.target.value as 'date' | 'name' | 'size' | 'rating' | 'custom', sortOrder)}
             className="px-3 py-2 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:ring-2 focus:ring-primary-500 focus:border-accent-dark"
           >
+            <option value="custom">{t('photoSort.photographersOrder', "Photographer's order")}</option>
             <option value="date">{t('gallery.sortByDate', 'Sort by Date')}</option>
             <option value="name">{t('gallery.sortByName', 'Sort by Name')}</option>
             <option value="size">{t('gallery.sortBySize', 'Sort by Size')}</option>

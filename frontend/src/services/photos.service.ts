@@ -15,6 +15,7 @@ export interface AdminPhoto {
   category_slug: string | null;
   size: number;
   uploaded_at: string;
+  sort_order?: number | null; // photographer's order (null = not arranged yet)
   media_type?: 'photo' | 'video';
   mime_type?: string | null;
   view_count?: number;
@@ -42,7 +43,7 @@ export interface PhotoFilters {
   type?: string;
   media_type?: 'photo' | 'video';
   search?: string;
-  sort?: 'date' | 'name' | 'size' | 'rating';
+  sort?: 'date' | 'name' | 'size' | 'rating' | 'custom';
   order?: 'asc' | 'desc';
   hasLikes?: boolean;
   hasFavorites?: boolean;
@@ -112,6 +113,16 @@ class PhotosService {
 
   async deletePhotos(eventId: number, photoIds: number[]): Promise<void> {
     await api.post(`/admin/events/${eventId}/photos/bulk-delete`, { photoIds });
+  }
+
+  /**
+   * Save the photographer's order for these photos (all or one tab). They
+   * keep their slots, refilled in this order; the gallery then defaults to
+   * "Photographer's order".
+   */
+  async savePhotoOrder(eventId: number, photoIds: number[]): Promise<{ updated: number; total: number }> {
+    const response = await api.put(`/admin/events/${eventId}/photos/order`, { photoIds });
+    return response.data;
   }
 
   async updatePhotoCategory(eventId: number, photoId: number, categoryId: number | string | null): Promise<AdminPhoto> {

@@ -1031,6 +1031,32 @@ router.post('/:eventId/photos/bulk-delete', adminAuth, requirePermission('photos
 });
 
 // Bulk update photos
+// Save the photographer's order for some or all of a gallery's photos
+// (Arrange photos). The ids keep the slots they already occupy, refilled in
+// the given order, so arranging one tab moves nothing in the others; the
+// gallery then defaults to "Photographer's order". Zips are not invalidated:
+// their contents do not depend on the order.
+router.put('/:eventId/photos/order', adminAuth, requirePermission('photos.edit'), requireEventOwnership, async (req, res) => {
+  const eventId = parseInt(req.params.eventId, 10);
+  const { photoIds } = req.body || {};
+  if (!Array.isArray(photoIds) || photoIds.length === 0
+      || !photoIds.every((id) => Number.isInteger(id) && id > 0)) {
+    return res.status(400).json({ error: 'photoIds must be a non-empty list of photo ids' });
+  }
+  try {
+    const result = await require('../services/photoOrderService').saveOrder(eventId, photoIds);
+    await logActivity('photos_reordered', { count: photoIds.length, updated: result.updated }, eventId,
+      { type: 'admin', id: req.admin.id, name: req.admin.username });
+    res.json({ message: 'Photo order saved', ...result });
+  } catch (error) {
+    if (/repeat|not in this gallery/.test(error.message)) {
+      return res.status(400).json({ error: error.message });
+    }
+    logger.error('Save photo order error:', error);
+    res.status(500).json({ error: 'Failed to save photo order' });
+  }
+});
+
 router.post('/:eventId/photos/bulk-update', adminAuth, requirePermission('photos.edit'), requireEventOwnership, async (req, res) => {
   try {
     const { eventId } = req.params;
@@ -1306,7 +1332,15 @@ router.get('/:eventId/photos', adminAuth, requirePermission('photos.view'), requ
       orderByColumn = 'photos.size_bytes';
     }
     
-    const photos = await query.orderBy(orderByColumn, order);
+    // Photographer's order (migration 253): same rule as the gallery —
+    // arranged first, then the rest oldest upload first; one direction.
+    const photos = sort === 'custom'
+      ? await query
+        .orderByRaw('CASE WHEN photos.sort_order IS NULL THEN 1 ELSE 0 END')
+        .orderBy('photos.sort_order', 'asc')
+        .orderBy('photos.uploaded_at', 'asc')
+        .orderBy('photos.id', 'asc')
+      : await query.orderBy(orderByColumn, order);
     
     // Get comment counts separately
     const commentCounts = await db('photo_feedback')
@@ -1364,6 +1398,7 @@ router.get('/:eventId/photos', adminAuth, requirePermission('photos.view'), requ
         duration: photo.duration || null,
         size: photo.size_bytes,
         uploaded_at: photo.uploaded_at,
+        sort_order: photo.sort_order ?? null,
         // Feedback data
         has_feedback: (commentMap[photo.id] > 0 || photo.average_rating > 0 || photo.like_count > 0),
         average_rating: photo.average_rating || 0,

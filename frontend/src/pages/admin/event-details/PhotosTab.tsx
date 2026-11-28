@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
-import { AlertCircle, Upload, X } from 'lucide-react';
+import { AlertCircle, ArrowUpDown, Upload, X } from 'lucide-react';
 import type { Event } from '../../../types';
 import { Button, Card, Loading } from '../../../components/common';
-import { AdminPhotoGrid, AdminPhotoViewer, PhotoFilters, PhotoUploadModal, PhotoFilterPanel, PhotoExportMenu } from '../../../components/admin';
+import { AdminPhotoGrid, AdminPhotoViewer, PhotoArrangeModal, PhotoFilters, PhotoUploadModal, PhotoFilterPanel, PhotoExportMenu } from '../../../components/admin';
 import { PermissionGate } from '../../../components/admin/PermissionGate';
 import { externalMediaService } from '../../../services/externalMedia.service';
 import { AdminPhoto, type PhotoFilters as PhotoFilterParams, type FeedbackFilters, type FilterSummary } from '../../../services/photos.service';
@@ -46,6 +46,7 @@ export const PhotosTab: React.FC<PhotosTabProps> = ({
   const queryClient = useQueryClient();
 
   const [showPhotoUpload, setShowPhotoUpload] = useState(false);
+  const [showArrange, setShowArrange] = useState(false);
   const [showExternalImport, setShowExternalImport] = useState(false);
   const [externalPath, setExternalPath] = useState<string>('');
   const [importing, setImporting] = useState<boolean>(false);
@@ -68,6 +69,18 @@ export const PhotosTab: React.FC<PhotosTabProps> = ({
           queryClient.invalidateQueries({ queryKey: ['admin-event', id] });
           queryClient.invalidateQueries({ queryKey: ['admin-event-photos', id] });
           refetchPhotos();
+        }}
+      />
+
+      {/* Arrange photos: the photographer's own order (drag or arrows). */}
+      <PhotoArrangeModal
+        isOpen={showArrange}
+        eventId={parseInt(id!)}
+        categories={categories}
+        onClose={() => setShowArrange(false)}
+        onSaved={() => {
+          refetchPhotos();
+          queryClient.invalidateQueries({ queryKey: ['admin-event', id] });
         }}
       />
 
@@ -108,6 +121,17 @@ export const PhotosTab: React.FC<PhotosTabProps> = ({
               onClick={() => setShowPhotoUpload(true)}
             >
               {t('events.uploadPhotos')}
+            </Button>
+          </PermissionGate>
+          <PermissionGate permission="photos.edit">
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={<ArrowUpDown className="w-4 h-4" />}
+              onClick={() => setShowArrange(true)}
+              disabled={photos.length === 0}
+            >
+              {t('arrange.title', 'Arrange photos')}
             </Button>
           </PermissionGate>
           {event.source_mode === 'reference' && (
