@@ -2770,7 +2770,8 @@
     "captureDateOldest": "Opnamedatum (Oudste eerst)",
     "filenameAZ": "Bestandsnaam (A-Z)",
     "filenameZA": "Bestandsnaam (Z-A)",
-    "dateTaken": "Opnamedatum"
+    "dateTaken": "Opnamedatum",
+    "photographersOrder": "Volgorde van de fotograaf"
   },
   "photos": {
     "moveToCategory_one": "{{count}} foto naar categorie verplaatsen",

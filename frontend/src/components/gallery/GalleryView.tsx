@@ -93,7 +93,7 @@ interface GalleryViewProps {
 }
 
 // Convert default_photo_sort DB value to internal sortBy state
-const parseDefaultPhotoSort = (defaultSort?: string): { sortBy: 'date' | 'name' | 'size' | 'rating' | 'capture_date'; sortDesc: boolean } => {
+const parseDefaultPhotoSort = (defaultSort?: string): { sortBy: 'date' | 'name' | 'size' | 'rating' | 'capture_date' | 'custom'; sortDesc: boolean } => {
   switch (defaultSort) {
     case 'upload_date_asc':
       return { sortBy: 'date', sortDesc: false };
@@ -105,6 +105,8 @@ const parseDefaultPhotoSort = (defaultSort?: string): { sortBy: 'date' | 'name' 
       return { sortBy: 'name', sortDesc: false };
     case 'filename_desc':
       return { sortBy: 'name', sortDesc: true };
+    case 'custom_asc':
+      return { sortBy: 'custom', sortDesc: false };
     case 'upload_date_desc':
     default:
       return { sortBy: 'date', sortDesc: true };
@@ -127,7 +129,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({ slug, event, requiresP
   const [showResolutionPicker, setShowResolutionPicker] = useState(false);
   const [resolutionPickerIds, setResolutionPickerIds] = useState<number[] | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [sortBy, setSortBy] = useState<'date' | 'name' | 'size' | 'rating' | 'capture_date'>('date');
+  const [sortBy, setSortBy] = useState<'date' | 'name' | 'size' | 'rating' | 'capture_date' | 'custom'>('date');
   const [sortDesc, setSortDesc] = useState(true);
   const [defaultSortApplied, setDefaultSortApplied] = useState(false);
   const [brandingSettings, setBrandingSettings] = useState<any>(null);
@@ -678,6 +680,14 @@ export const GalleryView: React.FC<GalleryViewProps> = ({ slug, event, requiresP
     const set = id === null ? null : (data?.categories || []).find((c) => c.id === id);
     writeSetParam(set ? folderKey(set) : null);
   }, [data?.categories]);
+
+  // Offer "Photographer's order" only where the photographer arranged the
+  // gallery (or made it the default).
+  const hasCustomOrder = useMemo(
+    () => data?.event?.default_photo_sort === 'custom_asc'
+      || (data?.photos || []).some((p) => p.sort_order != null),
+    [data?.event?.default_photo_sort, data?.photos]
+  );
 
   const filteredPhotos = useGalleryFiltering({
     sourcePhotos: data?.photos, categories: data?.categories, folderId: openFolder?.id ?? null,
@@ -1299,6 +1309,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({ slug, event, requiresP
           searchTerm={searchTerm}
           onSearchChange={setSearchTerm}
           sortBy={sortBy}
+          showCustomOrder={hasCustomOrder}
           onSortChange={setSortBy}
           sortDesc={sortDesc}
           onSortDescChange={setSortDesc}
@@ -1474,6 +1485,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({ slug, event, requiresP
               searchTerm={searchTerm}
               onSearchChange={setSearchTerm}
             sortBy={sortBy}
+            showCustomOrder={hasCustomOrder}
             onSortChange={setSortBy}
             sortDesc={sortDesc}
             onSortDescChange={setSortDesc}

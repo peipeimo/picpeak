@@ -4,7 +4,7 @@ import type { ColorLabel } from '../../../services/feedback.service';
 import type { FeedbackFilterType } from '../GalleryFilter';
 import { photosInScope } from '../folders';
 import { photoMatchesFilenameSearch, photoNameCompare } from '../../../utils/photoFilename';
-export type GallerySort = 'date' | 'name' | 'size' | 'rating' | 'capture_date';
+export type GallerySort = 'date' | 'name' | 'size' | 'rating' | 'capture_date' | 'custom';
 export interface GalleryFilterOptions {
   sourcePhotos?: Photo[]; categories?: PhotoCategory[]; folderId: number | string | null;
   selectedCategoryId: number | string | null; searchTerm: string; sortBy: GallerySort; sortDesc: boolean;
@@ -98,6 +98,17 @@ export function useGalleryFiltering({ sourcePhotos, categories, folderId, select
     const flip = sortDesc ? 1 : -1;
     photos.sort((a, b) => {
       switch (sortBy) {
+        case 'custom': {
+          // Photographer's order (sort_order); not-yet-arranged photos
+          // follow, oldest upload first. One direction only.
+          const posA = a.sort_order ?? Number.POSITIVE_INFINITY;
+          const posB = b.sort_order ?? Number.POSITIVE_INFINITY;
+          if (posA !== posB) return posA < posB ? -1 : 1;
+          const upA = new Date(a.uploaded_at).getTime();
+          const upB = new Date(b.uploaded_at).getTime();
+          if (upA !== upB) return upA - upB;
+          return a.id - b.id;
+        }
         case 'name':
           // Natural order is ascending (A-Z); flip when sortDesc=true
           return (sortDesc ? -1 : 1) * photoNameCompare(a, b);

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { X, Download, Filter, SortAsc, SortDesc, Search, Calendar, Type, HardDrive, Check, Star, Upload, Camera } from 'lucide-react';
+import { X, Download, Filter, SortAsc, SortDesc, Search, Calendar, Type, HardDrive, Check, Star, Upload, Camera, ListOrdered } from 'lucide-react';
 import { Button } from '../common';
 import { PhotoCategory } from '../../types';
 import { useTranslation } from 'react-i18next';
@@ -15,8 +15,8 @@ interface GallerySidebarProps {
   onCategoryChange: (categoryId: number | string | null) => void;
   searchTerm: string;
   onSearchChange: (term: string) => void;
-  sortBy: 'date' | 'name' | 'size' | 'rating' | 'capture_date';
-  onSortChange: (sort: 'date' | 'name' | 'size' | 'rating' | 'capture_date') => void;
+  sortBy: 'date' | 'name' | 'size' | 'rating' | 'capture_date' | 'custom';
+  onSortChange: (sort: 'date' | 'name' | 'size' | 'rating' | 'capture_date' | 'custom') => void;
   // Sort direction (#889)
   sortDesc?: boolean;
   onSortDescChange?: (desc: boolean) => void;
@@ -52,6 +52,8 @@ interface GallerySidebarProps {
   activeColorFilters?: ColorLabel[];
   onColorFilterChange?: (color: ColorLabel) => void;
   colorLabelCounts?: Partial<Record<ColorLabel, number>>;
+  // "Photographer's order" is offered only when the gallery has one.
+  showCustomOrder?: boolean;
   mediaFilter?: 'all' | 'photo' | 'video';
   onMediaFilterChange?: (filter: 'all' | 'photo' | 'video') => void;
   showMediaFilter?: boolean;
@@ -93,6 +95,7 @@ export const GallerySidebar: React.FC<GallerySidebarProps> = ({
   activeColorFilters = [],
   onColorFilterChange,
   colorLabelCounts = {},
+  showCustomOrder = false,
   mediaFilter = 'all',
   onMediaFilterChange,
   showMediaFilter = false
@@ -125,6 +128,8 @@ export const GallerySidebar: React.FC<GallerySidebarProps> = ({
   }, [isMobile, isOpen]);
 
   const sortOptions = [
+    // Only where the photographer arranged the gallery.
+    ...(showCustomOrder ? [{ value: 'custom', label: t('photoSort.photographersOrder', "Photographer's order"), icon: ListOrdered }] : []),
     { value: 'date', label: t('gallery.sortByDate'), icon: Calendar },
     { value: 'capture_date', label: t('gallery.sortByCaptureDate', 'Capture Date'), icon: Camera },
     { value: 'name', label: t('gallery.sortByName'), icon: Type },
@@ -390,7 +395,7 @@ export const GallerySidebar: React.FC<GallerySidebarProps> = ({
                     <button
                       key={option.value}
                       onClick={() => {
-                        onSortChange(option.value as 'date' | 'name' | 'size' | 'rating' | 'capture_date');
+                        onSortChange(option.value as 'date' | 'name' | 'size' | 'rating' | 'capture_date' | 'custom');
                         if (isMobile) onClose();
                       }}
                       className={`

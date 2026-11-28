@@ -110,6 +110,16 @@ async function getGalleryPhotos({ event, query = {}, identity, accessLevel, admi
           END ${sortOrder}`);
     }
     photosQuery = photosQuery.orderBy('photos.id', sortOrder);
+  } else if (sort === 'custom') {
+    // Photographer's order (migration 253): arranged photos by sort_order,
+    // then photos not arranged yet (new uploads) oldest upload first. The
+    // CASE keeps NULLs last on both engines; `order` is ignored on purpose,
+    // a hand-made order has one direction.
+    photosQuery = photosQuery
+      .orderByRaw('CASE WHEN photos.sort_order IS NULL THEN 1 ELSE 0 END')
+      .orderBy('photos.sort_order', 'asc')
+      .orderBy('photos.uploaded_at', 'asc')
+      .orderBy('photos.id', 'asc');
   } else if (sort === 'filename') {
     photosQuery = photosQuery.orderBy('photos.filename', sortOrder).orderBy('photos.id', sortOrder);
   } else {
@@ -550,6 +560,8 @@ async function getGalleryPhotos({ event, query = {}, identity, accessLevel, admi
         // the pre-fix archive-restore path) hold epoch numbers — the
         // Timeline layout's parseISO() crashes on those (#485 class).
         uploaded_at: toIso(photo.uploaded_at),
+        // Photographer's order (migration 253); null = not arranged yet.
+        sort_order: photo.sort_order ?? null,
         // Image dimensions for layout calculations
         width: photo.width || null,
         height: photo.height || null,

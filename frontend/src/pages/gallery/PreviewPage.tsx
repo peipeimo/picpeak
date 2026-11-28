@@ -35,7 +35,7 @@ export const PreviewPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   // Mirrors PhotoFilterBar's sort union. 'capture_date' falls through to the
   // upload-date branch below — the mock photos carry no EXIF capture date.
-  const [sortBy, setSortBy] = useState<'date' | 'name' | 'size' | 'rating' | 'capture_date'>('date');
+  const [sortBy, setSortBy] = useState<'date' | 'name' | 'size' | 'rating' | 'capture_date' | 'custom'>('date');
 
   const mockPhotos = useMemo(() => generateMockPhotos(12), []);
   const mockEvent = {

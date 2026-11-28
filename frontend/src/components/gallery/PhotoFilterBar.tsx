@@ -27,12 +27,14 @@ interface PhotoFilterBarProps {
   onCategoryChange: (categoryId: number | string | null) => void;
   searchTerm: string;
   onSearchChange: (term: string) => void;
-  sortBy: 'date' | 'name' | 'size' | 'rating' | 'capture_date';
-  onSortChange: (sort: 'date' | 'name' | 'size' | 'rating' | 'capture_date') => void;
+  sortBy: 'date' | 'name' | 'size' | 'rating' | 'capture_date' | 'custom';
+  onSortChange: (sort: 'date' | 'name' | 'size' | 'rating' | 'capture_date' | 'custom') => void;
   // Sort direction (#889). Direction controls only render when the
   // callback is provided (PreviewPage doesn't pass it).
   sortDesc?: boolean;
   onSortDescChange?: (desc: boolean) => void;
+  // "Photographer's order" is offered only when the gallery has one.
+  showCustomOrder?: boolean;
   photoCount: number;
   // Feedback filter props. Multi-select (#889): empty array = "All";
   // clicking a filter toggles it in the parent's set.
@@ -71,7 +73,8 @@ export const PhotoFilterBar: React.FC<PhotoFilterBarProps> = ({
   colorLabelsEnabled = false,
   activeColorFilters = [],
   onColorFilterChange,
-  colorLabelCounts = {}
+  colorLabelCounts = {},
+  showCustomOrder = false
 }) => {
   const { t } = useTranslation();
   const [showSortMenu, setShowSortMenu] = useState(false);
@@ -109,12 +112,26 @@ export const PhotoFilterBar: React.FC<PhotoFilterBarProps> = ({
              sortBy === 'name' ? t('gallery.sortByName').replace(t('common.sortBy'), '') :
              sortBy === 'size' ? t('gallery.sortBySize').replace(t('common.sortBy'), '') :
              sortBy === 'capture_date' ? t('photoSort.dateTaken', 'Date Taken') :
+             sortBy === 'custom' ? t('photoSort.photographersOrder', "Photographer's order") :
              t('gallery.sortByRating', 'Rating')}
               </span>
           </Button>
           
           {showSortMenu && (
             <div className="absolute right-0 md:right-auto md:left-0 mt-2 w-48 bg-surface rounded-lg shadow-lg border border-surface py-1 z-10">
+              {showCustomOrder && (
+                <button
+                  onClick={() => {
+                    onSortChange('custom');
+                    setShowSortMenu(false);
+                  }}
+                  className={`w-full text-left px-4 py-2 text-sm hover:bg-black/10 ${
+                    sortBy === 'custom' ? 'bg-accent-dark text-white' : 'text-muted-theme'
+                  }`}
+                >
+                  {t('photoSort.photographersOrder', "Photographer's order")}
+                </button>
+              )}
               <button
                 onClick={() => {
                   onSortChange('date');

@@ -275,7 +275,8 @@ module.exports = (router) => {
     body('default_photo_sort').optional().isIn([
       'upload_date_desc', 'upload_date_asc',
       'capture_date_desc', 'capture_date_asc',
-      'filename_asc', 'filename_desc'
+      'filename_asc', 'filename_desc',
+      'custom_asc'
     ]),
     // Per-event promotional override (#440). Three-way mode:
     //   inherit → fall back to global branding_promo_markdown
@@ -1181,7 +1182,8 @@ module.exports = (router) => {
     body('default_photo_sort').optional().isIn([
       'upload_date_desc', 'upload_date_asc',
       'capture_date_desc', 'capture_date_asc',
-      'filename_asc', 'filename_desc'
+      'filename_asc', 'filename_desc',
+      'custom_asc'
     ]),
     // Per-event promotional override (#440). Three-way mode:
     //   inherit → fall back to global branding_promo_markdown

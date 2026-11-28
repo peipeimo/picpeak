@@ -2801,7 +2801,8 @@
     "captureDateOldest": "Data da captura (Mais antigas)",
     "filenameAZ": "Nome do arquivo (A-Z)",
     "filenameZA": "Nome do arquivo (Z-A)",
-    "dateTaken": "Data da captura"
+    "dateTaken": "Data da captura",
+    "photographersOrder": "Ordem do fotógrafo"
   },
   "photos": {
     "moveToCategory_many": "Mover {{count}} fotos para categoria",

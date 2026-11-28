@@ -449,6 +449,7 @@ export const EventInformationCard: React.FC<EventInformationCardProps> = ({
               <option value="capture_date_asc">{t('photoSort.captureDateOldest', 'Date Taken (Oldest First)')}</option>
               <option value="filename_asc">{t('photoSort.filenameAZ', 'Filename (A-Z)')}</option>
               <option value="filename_desc">{t('photoSort.filenameZA', 'Filename (Z-A)')}</option>
+              <option value="custom_asc">{t('photoSort.photographersOrder', "Photographer's order")}</option>
             </select>
           </div>
 
