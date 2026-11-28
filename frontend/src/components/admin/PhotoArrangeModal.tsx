@@ -37,6 +37,9 @@ export const PhotoArrangeModal: React.FC<PhotoArrangeModalProps> = ({
   const [saving, setSaving] = useState(false);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
+  // Tabs that hold photos in THIS gallery (from the "All photos" load): the
+  // categories list also carries global categories this gallery never uses.
+  const [usedCategoryIds, setUsedCategoryIds] = useState<Set<string> | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -48,6 +51,7 @@ export const PhotoArrangeModal: React.FC<PhotoArrangeModalProps> = ({
         if (cancelled) return;
         setPhotos(list);
         setSavedIds(list.map((p) => p.id));
+        if (!categoryId) setUsedCategoryIds(new Set(list.map((p) => String(p.category_id))));
       })
       .catch(() => { if (!cancelled) toast.error(t('arrange.loadFailed', 'Could not load the photos')); })
       .finally(() => { if (!cancelled) setLoading(false); });
@@ -112,9 +116,11 @@ export const PhotoArrangeModal: React.FC<PhotoArrangeModalProps> = ({
             aria-label={t('arrange.which', 'Photos to arrange')}
           >
             <option value="">{t('arrange.allPhotos', 'All photos')}</option>
-            {categories.map((c) => (
-              <option key={c.id} value={String(c.id)}>{c.name}</option>
-            ))}
+            {categories
+              .filter((c) => !usedCategoryIds || usedCategoryIds.has(String(c.id)))
+              .map((c) => (
+                <option key={c.id} value={String(c.id)}>{c.name}</option>
+              ))}
           </select>
           <span className="text-sm text-neutral-500 dark:text-neutral-400">
             {t('arrange.count', '{{count}} photos', { count: photos.length })}
@@ -124,6 +130,8 @@ export const PhotoArrangeModal: React.FC<PhotoArrangeModalProps> = ({
         <div className="flex-1 overflow-y-auto p-4">
           {loading ? (
             <p className="text-sm text-neutral-500">{t('common.loading', 'Loading…')}</p>
+          ) : photos.length === 0 ? (
+            <p className="text-sm text-neutral-500">{t('arrange.empty', 'No photos here.')}</p>
           ) : (
             <ol className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-8 gap-2" data-testid="arrange-grid">
               {photos.map((photo, index) => (

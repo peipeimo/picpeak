@@ -1000,6 +1000,7 @@
         "PUT /:eventId/photos/:photoId/mark",
         "PATCH /:eventId/photos/:photoId",
         "POST /:eventId/photos/bulk-delete",
+        "PUT /:eventId/photos/order",
         "POST /:eventId/photos/bulk-update",
         "GET /:eventId/photos/:photoId/download",
         "GET /:eventId/photos",

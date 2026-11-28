@@ -66,7 +66,18 @@ describe('PhotoArrangeModal', () => {
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
   });
 
+  it('offers only the tabs that hold photos in this gallery', async () => {
+    getEventPhotos.mockResolvedValue([{ ...photo(1), category_id: 12 }, { ...photo(2), category_id: 12 }]);
+    render(<PhotoArrangeModal isOpen eventId={7}
+      categories={[{ id: 1, name: 'Ceremony' }, { id: 12, name: 'Ceremony' }, { id: 13, name: 'Reception' }]}
+      onClose={() => {}} onSaved={() => {}} />);
+    await waitFor(() => expect(order()).toHaveLength(2));
+    const options = within(screen.getByRole('combobox')).getAllByRole('option').map((o) => (o as HTMLOptionElement).value);
+    expect(options).toEqual(['', '12']);
+  });
+
   it('loads one tab when a category is picked', async () => {
+    getEventPhotos.mockResolvedValue([{ ...photo(1), category_id: 12 }, photo(2), photo(3)]);
     render(<PhotoArrangeModal isOpen eventId={7} categories={[{ id: 12, name: 'Ceremony' }]} onClose={() => {}} onSaved={() => {}} />);
     await waitFor(() => expect(order()).toHaveLength(3));
     fireEvent.change(screen.getByRole('combobox'), { target: { value: '12' } });
