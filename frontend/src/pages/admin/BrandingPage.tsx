@@ -43,6 +43,7 @@ export const BrandingPage: React.FC = () => {
     force_color_mode: null,
     login_logo_frame_enabled: true,
     login_logo_size: 'medium',
+    website_url: '',
     facebook_url: '',
     instagram_url: '',
     whatsapp_url: '',
@@ -444,6 +445,18 @@ export const BrandingPage: React.FC = () => {
                 placeholder={`© ${new Date().getFullYear()} Your Company. All rights reserved.`}
               />
             </div>
+          </div>
+
+          {/* Studio website: the gallery's logo and studio name link to it. */}
+          <div className="mt-6 pt-6 border-t border-neutral-200 dark:border-neutral-700">
+            <Input
+              label={t('branding.websiteUrl', 'Website')}
+              type="url"
+              value={brandingSettings.website_url || ''}
+              onChange={(e) => handleBrandingChange('website_url', e.target.value)}
+              placeholder="https://yourstudio.com"
+              helperText={t('branding.websiteUrlHelp', 'Your logo and studio name in galleries link here (opens in a new tab). Leave empty for no link.')}
+            />
           </div>
 
           {/* Social media links (#441) — appear as icons in the gallery

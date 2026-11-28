@@ -38,6 +38,7 @@ export interface PublicSettings {
   branding_login_logo_frame_enabled?: boolean;
   branding_login_logo_size?: 'small' | 'medium' | 'large' | 'xlarge';
   // Footer overhaul (#441 + #440). Empty strings mean "hide".
+  branding_website_url?: string;
   branding_facebook_url?: string;
   branding_instagram_url?: string;
   branding_whatsapp_url?: string;

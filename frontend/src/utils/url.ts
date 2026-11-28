@@ -181,3 +181,18 @@ export const isAbsoluteHttpUrl = (value: string): boolean => {
     return false;
   }
 };
+
+/**
+ * The studio website the gallery's logo and name link to (branding_website_url).
+ * Only absolute http(s) URLs pass, so a stored `javascript:` value never
+ * becomes a link; anything else means "no link".
+ */
+export const safeWebsiteUrl = (url?: string | null): string | undefined => {
+  const value = (url || '').trim();
+  if (!ABSOLUTE_URL_REGEX.test(value)) return undefined;
+  try {
+    return new URL(value).href;
+  } catch {
+    return undefined;
+  }
+};

@@ -1140,6 +1140,8 @@ router.put('/branding', adminAuth, requirePermission('settings.edit'), async (re
       // Footer overhaul (#441 + #440). Socials are URL strings (empty
       // hides the icon). Promo content is markdown (rendered via
       // marked → DOMPurify on the frontend, no raw HTML accepted).
+      // Studio website: the gallery's logo and name link to it (empty = no link).
+      website_url,
       facebook_url,
       instagram_url,
       whatsapp_url,
@@ -1211,6 +1213,7 @@ router.put('/branding', adminAuth, requirePermission('settings.edit'), async (re
       // Footer overhaul (#441 + #440). String fields normalize empty/
       // undefined → '' so the column is always a known type. Only persist
       // when the request actually included the key (partial PUTs).
+      ...(website_url !== undefined   && { website_url:   String(website_url   || '').trim() }),
       ...(facebook_url !== undefined  && { facebook_url:  String(facebook_url  || '').trim() }),
       ...(instagram_url !== undefined && { instagram_url: String(instagram_url || '').trim() }),
       ...(whatsapp_url !== undefined  && { whatsapp_url:  String(whatsapp_url  || '').trim() }),

@@ -451,6 +451,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({ slug, event, requiresP
         // Footer overhaul (#441 + #440). All five socials are optional;
         // empty strings → that icon is hidden. promo_markdown is the
         // global default; per-event override happens in GalleryLayout.
+        website_url: settingsData.branding_website_url || '',
         facebook_url: settingsData.branding_facebook_url || '',
         instagram_url: settingsData.branding_instagram_url || '',
         whatsapp_url: settingsData.branding_whatsapp_url || '',
@@ -1219,6 +1220,8 @@ export const GalleryView: React.FC<GalleryViewProps> = ({ slug, event, requiresP
           headerStyle={data?.event?.header_style || theme.headerStyle}
           heroDividerStyle={data?.event?.hero_divider_style || theme.heroDividerStyle || 'wave'}
           heroImageAnchor={data?.event?.hero_image_anchor || 'center'}
+          companyName={brandingSettings?.company_name}
+          websiteUrl={brandingSettings?.website_url}
           welcomeMessage={event.welcome_message}
           // Same gate as the standard layout below (#1149). These layouts
           // render the button on the callback being present rather than on a
@@ -1623,6 +1626,8 @@ export const GalleryView: React.FC<GalleryViewProps> = ({ slug, event, requiresP
             headerStyle={data?.event?.header_style || theme.headerStyle}
             heroDividerStyle={data?.event?.hero_divider_style || theme.heroDividerStyle || 'wave'}
             heroImageAnchor={data?.event?.hero_image_anchor || 'center'}
+            companyName={brandingSettings?.company_name}
+            websiteUrl={brandingSettings?.website_url}
             welcomeMessage={event.welcome_message}
             isClient={isClient}
             onToggleVisibility={isClient ? handleToggleVisibility : undefined}

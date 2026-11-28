@@ -70,6 +70,9 @@ interface PhotoGridWithLayoutsProps {
   heroDividerStyle?: HeroDividerStyle;
   // Hero image anchor position (#162) – keyword or "X% Y%" focal point
   heroImageAnchor?: string;
+  // Studio name + website for the hero logo link (branding settings).
+  companyName?: string;
+  websiteUrl?: string;
   // Welcome message (per-event) for layouts that display it
   welcomeMessage?: string;
   // Logout callback for full-page layouts
@@ -132,6 +135,8 @@ export const PhotoGridWithLayouts: React.FC<PhotoGridWithLayoutsProps> = ({
   headerStyle,
   heroDividerStyle = 'wave',
   heroImageAnchor = 'center',
+  companyName,
+  websiteUrl,
   welcomeMessage,
   onLogout,
   isClient = false,
@@ -355,6 +360,8 @@ export const PhotoGridWithLayouts: React.FC<PhotoGridWithLayoutsProps> = ({
           allowDownloads={allowDownloads}
           useEnhancedProtection={useEnhancedProtection}
           heroImageAnchor={heroImageAnchor}
+          companyName={companyName}
+          websiteUrl={websiteUrl}
         />
       )}
 

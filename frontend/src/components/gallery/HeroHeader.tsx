@@ -6,7 +6,8 @@ import { useLocalizedDate } from '../../hooks/useLocalizedDate';
 import { useTheme } from '../../contexts/ThemeContext';
 import { AuthenticatedImage } from '../common';
 import { HeroDivider } from './HeroDivider';
-import { buildResourceUrl } from '../../utils/url';
+import { buildResourceUrl, safeWebsiteUrl } from '../../utils/url';
+import { BrandLink } from './BrandLink';
 import type { Photo } from '../../types';
 import type { HeroDividerStyle } from '../../types/theme.types';
 
@@ -27,6 +28,10 @@ interface HeroHeaderProps {
   onScrollToContent?: () => void;
   // Hero image anchor position (#162) – keyword or "X% Y%" focal point
   heroImageAnchor?: string;
+  // Studio name shown under the logo, and the website both link to
+  // (branding_company_name / branding_website_url). Name only shows with a website.
+  companyName?: string;
+  websiteUrl?: string;
 }
 
 export const HeroHeader: React.FC<HeroHeaderProps> = ({
@@ -42,7 +47,9 @@ export const HeroHeader: React.FC<HeroHeaderProps> = ({
   heroLogoPosition = 'top',
   dividerStyle = 'wave',
   onScrollToContent,
-  heroImageAnchor = 'center'
+  heroImageAnchor = 'center',
+  companyName,
+  websiteUrl
 }) => {
   const { t } = useTranslation();
   const { format } = useLocalizedDate();
@@ -136,6 +143,32 @@ export const HeroHeader: React.FC<HeroHeaderProps> = ({
 
   if (!heroPhoto) return null;
 
+  // One logo for all three positions; with a studio website it also carries
+  // the studio name and links there (new tab), as Pixieset covers do.
+  const websiteHref = safeWebsiteUrl(websiteUrl);
+  const logoContent = (
+    <BrandLink href={websiteHref} className="inline-block">
+      <img
+        src={eventLogo ?
+          buildResourceUrl(eventLogo) :
+          '/picpeak-logo-transparent.png'
+        }
+        alt={companyName || 'Event logo'}
+        className={`${getLogoSizeClasses(heroLogoSize)} mx-auto`}
+        style={{
+          filter: eventLogo
+            ? 'drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5))'
+            : 'brightness(0) invert(1) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5))'
+        }}
+      />
+      {websiteHref && companyName && (
+        <span className="gallery-brand-name mt-2 block text-sm sm:text-base font-semibold uppercase tracking-widest text-white drop-shadow-lg">
+          {companyName}
+        </span>
+      )}
+    </BrandLink>
+  );
+
   return (
     <div className="relative -mt-6">
       {/* Hero Section */}
@@ -166,19 +199,7 @@ export const HeroHeader: React.FC<HeroHeaderProps> = ({
             {/* Logo at top position */}
             {heroLogoVisible && heroLogoPosition === 'top' && (
               <div className="mb-6">
-                <img
-                  src={eventLogo ?
-                    buildResourceUrl(eventLogo) :
-                    '/picpeak-logo-transparent.png'
-                  }
-                  alt="Event logo"
-                  className={`${getLogoSizeClasses(heroLogoSize)} mx-auto`}
-                  style={{
-                    filter: eventLogo
-                      ? 'drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5))'
-                      : 'brightness(0) invert(1) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5))'
-                  }}
-                />
+                {logoContent}
               </div>
             )}
 
@@ -192,19 +213,7 @@ export const HeroHeader: React.FC<HeroHeaderProps> = ({
             {/* Logo at center position (between title and dates) */}
             {heroLogoVisible && heroLogoPosition === 'center' && (
               <div className="my-6">
-                <img
-                  src={eventLogo ?
-                    buildResourceUrl(eventLogo) :
-                    '/picpeak-logo-transparent.png'
-                  }
-                  alt="Event logo"
-                  className={`${getLogoSizeClasses(heroLogoSize)} mx-auto`}
-                  style={{
-                    filter: eventLogo
-                      ? 'drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5))'
-                      : 'brightness(0) invert(1) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5))'
-                  }}
-                />
+                {logoContent}
               </div>
             )}
 
@@ -229,19 +238,7 @@ export const HeroHeader: React.FC<HeroHeaderProps> = ({
             {/* Logo at bottom position */}
             {heroLogoVisible && heroLogoPosition === 'bottom' && (
               <div className="mt-6">
-                <img
-                  src={eventLogo ?
-                    buildResourceUrl(eventLogo) :
-                    '/picpeak-logo-transparent.png'
-                  }
-                  alt="Event logo"
-                  className={`${getLogoSizeClasses(heroLogoSize)} mx-auto`}
-                  style={{
-                    filter: eventLogo
-                      ? 'drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5))'
-                      : 'brightness(0) invert(1) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5))'
-                  }}
-                />
+                {logoContent}
               </div>
             )}
           </div>
