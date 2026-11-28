@@ -18,13 +18,17 @@ import { PhotoGridWithLayouts } from './PhotoGridWithLayouts';
 import { GalleryFolderTiles } from './GalleryFolderTiles';
 import {
   findFolderByKey,
+  findSetByKey,
   filterCategories,
+  folderKey,
   folderTiles,
   peopleInScope,
   photosInScope,
   SELECTED_DOWNLOAD_LIMIT,
   readFolderParam,
+  readSetParam,
   writeFolderParam,
+  writeSetParam,
 } from './folders';
 import { DownloadResolutionModal } from './DownloadResolutionModal';
 import { ExpirationBanner } from './ExpirationBanner';
@@ -116,6 +120,8 @@ export const GalleryView: React.FC<GalleryViewProps> = ({ slug, event, requiresP
   // Open folder (#1160), mirrored to `?folder=<slug>` so it is linkable and the
   // browser back button walks out of it. Seeded from the URL on first render.
   const [openFolderSlug, setOpenFolderSlug] = useState<string | null>(() => readFolderParam());
+  // A `?set=` key waiting for the categories to load (on open and on Back/Forward).
+  const [pendingSetKey, setPendingSetKey] = useState<string | null>(() => readSetParam());
   // Download size picker (#858). `showResolutionPicker` covers "download all";
   // `resolutionPickerIds` covers a selection (sidebar / full-page layouts).
   const [showResolutionPicker, setShowResolutionPicker] = useState(false);
@@ -649,6 +655,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({ slug, event, requiresP
     const onPop = () => {
       setOpenFolderSlug(readFolderParam());
       setSelectedCategoryId(null);
+      setPendingSetKey(readSetParam());
       setSelectedPhotos(new Set());
       setSelectedPersonIds([]);
       setPeopleMatchAny(false);
@@ -656,6 +663,21 @@ export const GalleryView: React.FC<GalleryViewProps> = ({ slug, event, requiresP
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, [setSelectedPhotos]);
+
+  // Per-set links: select the tab a `?set=` names once the categories are
+  // known; an unknown key just leaves All Photos selected.
+  useEffect(() => {
+    if (!pendingSetKey || !data?.categories) return;
+    const set = findSetByKey(data.categories, pendingSetKey);
+    if (set) setSelectedCategoryId(set.id);
+    setPendingSetKey(null);
+  }, [pendingSetKey, data?.categories]);
+
+  const selectCategory = useCallback((id: number | string | null) => {
+    setSelectedCategoryId(id);
+    const set = id === null ? null : (data?.categories || []).find((c) => c.id === id);
+    writeSetParam(set ? folderKey(set) : null);
+  }, [data?.categories]);
 
   const filteredPhotos = useGalleryFiltering({
     sourcePhotos: data?.photos, categories: data?.categories, folderId: openFolder?.id ?? null,
@@ -1273,7 +1295,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({ slug, event, requiresP
           onClose={() => setSidebarOpen(!sidebarOpen)}
           categories={filterCategories(data?.categories).filter(cat => photoCounts[cat.id] > 0)}
           selectedCategoryId={selectedCategoryId}
-          onCategoryChange={setSelectedCategoryId}
+          onCategoryChange={selectCategory}
           searchTerm={searchTerm}
           onSearchChange={setSearchTerm}
           sortBy={sortBy}
@@ -1448,7 +1470,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({ slug, event, requiresP
               // Scoped, so a chip can't advertise a count the grid won't produce.
               photos={scopedPhotos}
               selectedCategoryId={selectedCategoryId}
-              onCategoryChange={setSelectedCategoryId}
+              onCategoryChange={selectCategory}
               searchTerm={searchTerm}
               onSearchChange={setSearchTerm}
             sortBy={sortBy}

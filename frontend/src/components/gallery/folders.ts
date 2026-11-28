@@ -19,6 +19,13 @@ import type { Photo, PhotoCategory } from '../../types';
 export const FOLDER_QUERY_PARAM = 'folder';
 
 /**
+ * Per-set links: `?set=<key>` opens the gallery with that category tab
+ * selected, so a guest can be sent straight to "Ceremony". Same key format
+ * as folders (folderKey), resolved on the trailing id for the same reason.
+ */
+export const SET_QUERY_PARAM = 'set';
+
+/**
  * Server-side cap on `/download-selected` and `/download-jobs`
  * (gallery.js slices the id list to this). Mirrored here so the folder download
  * can say what it will actually deliver instead of promising the whole folder
@@ -169,6 +176,47 @@ export function filterCategories(categories: PhotoCategory[] | undefined): Photo
   return (categories || []).filter((c) => !c.is_folder);
 }
 
+/** The filter (non-folder) category a `?set=<key>` names, or null. */
+export function findSetByKey(
+  categories: PhotoCategory[] | undefined,
+  key: string | null
+): PhotoCategory | null {
+  if (!key) return null;
+  const list = (categories || []).filter((c) => !c.is_folder);
+
+  const trailing = key.split('-').pop();
+  const id = trailing !== undefined && trailing !== '' ? Number(trailing) : NaN;
+  if (Number.isInteger(id)) {
+    const byId = list.find((c) => Number(c.id) === id);
+    if (byId) return byId;
+  }
+
+  return list.find((c) => folderKey(c) === key) || null;
+}
+
+/** Read the selected set key from the address bar. */
+export function readSetParam(): string | null {
+  if (typeof window === 'undefined') return null;
+  return new URLSearchParams(window.location.search).get(SET_QUERY_PARAM);
+}
+
+/**
+ * Reflect the selected tab in the address bar, so copying the address gives a
+ * link to that set and Back returns to the previous tab. Preserves every other
+ * param; skips the history entry when nothing changes.
+ */
+export function writeSetParam(key: string | null): void {
+  if (typeof window === 'undefined') return;
+  const url = new URL(window.location.href);
+  if ((url.searchParams.get(SET_QUERY_PARAM) || null) === key) return;
+  if (key) {
+    url.searchParams.set(SET_QUERY_PARAM, key);
+  } else {
+    url.searchParams.delete(SET_QUERY_PARAM);
+  }
+  window.history.pushState({ [SET_QUERY_PARAM]: key }, '', url.toString());
+}
+
 /** Read the open folder slug from the address bar. */
 export function readFolderParam(): string | null {
   if (typeof window === 'undefined') return null;
@@ -183,6 +231,8 @@ export function readFolderParam(): string | null {
 export function writeFolderParam(slug: string | null): void {
   if (typeof window === 'undefined') return;
   const url = new URL(window.location.href);
+  // Opening or leaving a folder clears the tab (see openFolderBySlug).
+  url.searchParams.delete(SET_QUERY_PARAM);
   if (slug) {
     url.searchParams.set(FOLDER_QUERY_PARAM, slug);
   } else {
